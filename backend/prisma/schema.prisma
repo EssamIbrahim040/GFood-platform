@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// enum Role {
+//   CUSTOMER
+//   RESTAURANT_OWNER
+//   DRIVER
+//   ADMIN
+// }
+
+// enum OrderStatus {
+//   PENDING
+//   ACCEPTED
+//   PREPARING
+//   ON_THE_WAY
+//   DELIVERED
+//   CANCELLED
+// }
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("CUSTOMER")
+  createdAt DateTime @default(now())
+
+  // Relations
+  restaurants Restaurant[] // As Owner
+  orders      Order[]      @relation("CustomerOrders")
+  deliveries  Order[]      @relation("DriverOrders")
+}
+
+model Restaurant {
+  id        Int     @id @default(autoincrement())
+  ownerId   Int
+  name         String
+  address      String
+  imageUrl     String?
+  category     String?
+  deliveryTime String?
+  deliveryFee  Float   @default(0)
+  rating       Float   @default(0)
+  reviews      Int     @default(0)
+  isActive     Boolean @default(true)
+
+  owner    User      @relation(fields: [ownerId], references: [id])
+  products Product[]
+  orders   Order[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  products Product[]
+}
+
+model Product {
+  id               Int     @id @default(autoincrement())
+  restaurantId     Int
+  categoryId       Int?
+  name             String
+  description      String?
+  price            Float
+  imageUrl         String?
+  category         String?
+  ingredients      String?
+  preparationTime  Int?
+  createdAt        DateTime @default(now())
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  categoryRel   Category?  @relation(fields: [categoryId], references: [id])
+  orderItems OrderItem[]
+}
+
+model Order {
+  id                Int         @id @default(autoincrement())
+  customerId        Int
+  restaurantId      Int
+  driverId          Int?
+  status            String      @default("PENDING")
+  totalAmount       Float
+  deliveryFee       Float
+  preparationTime   Int?
+  estimatedDeliveryTime Int?
+  customerLocation  String?
+  isConfirmed       Boolean     @default(false)
+  confirmedAt       DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  customer   User        @relation("CustomerOrders", fields: [customerId], references: [id])
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  driver     User?       @relation("DriverOrders", fields: [driverId], references: [id])
+  items      OrderItem[]
+}
+
+model OrderItem {
+  id        Int   @id @default(autoincrement())
+  orderId   Int
+  productId Int
+  quantity  Int
+  price     Float
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+}

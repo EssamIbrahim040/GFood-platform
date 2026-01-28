@@ -1,0 +1,15 @@
+export enum Role {
+    CUSTOMER = 'CUSTOMER',
+    RESTAURANT_OWNER = 'RESTAURANT_OWNER',
+    DRIVER = 'DRIVER',
+    ADMIN = 'ADMIN',
+}
+
+export enum OrderStatus {
+    PENDING = 'PENDING',
+    ACCEPTED = 'ACCEPTED',
+    PREPARING = 'PREPARING',
+    ON_THE_WAY = 'ON_THE_WAY',
+    DELIVERED = 'DELIVERED',
+    CANCELLED = 'CANCELLED',
+}
